@@ -40,6 +40,21 @@ Now ask Claude, "What's the website for Acme?"
 
 RubyMCP adds those pieces. Your tools are ordinary Ruby classes that use the models you already have.
 
+## Which gem should I use?
+
+RubyMCP is for Rails apps whose users need to sign in from an assistant. It gives you tool classes, an OAuth server and a consent screen, built on Devise, Doorkeeper and the official SDK. If you need something else, one of these may suit you better:
+
+| You want to | Use |
+| --- | --- |
+| Let people connect Claude to your Rails app with their Devise login | **RubyMCP** |
+| Turn your existing controllers into tools | [mcp_on_ruby](https://github.com/nagstler/mcp_on_ruby) |
+| Offer prompts, resources and sessions from a Rails 8.1 app | [ActionMCP](https://github.com/seuros/action_mcp) |
+| Build a server with Sinatra or plain Rack | [fast-mcp](https://github.com/yjacquin/fast-mcp) |
+| Work with the protocol directly | [mcp](https://github.com/modelcontextprotocol/ruby-sdk), the official SDK |
+| **Use** other people's MCP servers from your app | [ruby_llm-mcp](https://github.com/patvice/ruby_llm-mcp) or [ruby-mcp-client](https://github.com/simonx1/ruby-mcp-client) |
+
+Already have a Rails MCP server and only need sign-in? Look at [mcp-auth](https://github.com/SerhiiBorozenets/mcp-auth).
+
 ## Show me the code
 
 ```ruby
