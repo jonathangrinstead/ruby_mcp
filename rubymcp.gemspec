@@ -12,6 +12,6 @@ Gem::Specification.new do |spec|
   spec.files = Dir['lib/**/*', 'README.md', 'LICENSE']
   spec.require_paths = ['lib']
 
-  spec.add_dependency 'mcp', '~> 1.4.0'
+  spec.add_dependency 'mcp', '~> 1.16'
   spec.add_dependency 'railties', '>= 7.2', '< 9'
 end

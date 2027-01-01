@@ -34,6 +34,7 @@ module RubyMCP
         capabilities: { tools: {} },
         server_context: context,
         configuration: MCP::Configuration.new(
+          validate_tool_call_arguments: true,
           validate_tool_call_results: true,
           exception_reporter: ->(exception, _context) { Rails.error.report(exception) }
         )

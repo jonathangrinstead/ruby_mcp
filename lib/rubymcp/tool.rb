@@ -14,9 +14,7 @@ module RubyMCP
       subclass.description(self.description)
       subclass.input_schema(self.input_schema.to_h.deep_dup)
       subclass.output_schema(self.output_schema.to_h.deep_dup) if self.output_schema
-      if self.annotations
-        subclass.annotations(self.annotations.to_h.transform_keys { |key| key.to_s.underscore.to_sym })
-      end
+      subclass.annotations(self.annotations) if self.annotations
     end
 
     def self.abstract!

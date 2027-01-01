@@ -48,6 +48,45 @@ RSpec.describe 'MCP endpoint', type: :request do
     end
   end
 
+  it 'keeps checking arguments when the host app relaxes the global SDK configuration' do
+    allow(MCP).to receive(:configuration).and_return(MCP::Configuration.new(validate_tool_call_arguments: false))
+    post '/mcp', params: {
+      jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'greeting', arguments: { name: 42 } }
+    }, headers: @headers, as: :json
+    expect(response.parsed_body.dig('result', 'isError')).to eq(true)
+    expect(response.parsed_body.dig('result', 'content', 0, 'text')).to match(/arguments/i)
+  end
+
+  it 'limits the size of arguments unless the host app raises the SDK limit' do
+    call = {
+      jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'greeting', arguments: { name: 'Ada', extra: [1] * 25_000 } }
+    }
+    post '/mcp', params: call, headers: @headers, as: :json
+    expect(response.parsed_body.dig('result', 'isError')).to eq(true)
+    expect(response.parsed_body.dig('result', 'content', 0, 'text')).to include('more than the maximum of 25000 elements')
+
+    allow(MCP).to receive(:configuration).and_return(MCP::Configuration.new(max_tool_call_argument_elements: 100_000))
+    post '/mcp', params: call, headers: @headers, as: :json
+    expect(response.parsed_body.dig('result', 'isError')).to eq(true)
+    expect(response.parsed_body.dig('result', 'content', 0, 'text')).to include('/extra')
+  end
+
+  it 'sends nil as structured content only to clients whose protocol version allows it' do
+    allow_any_instance_of(FailureTool).to receive(:call).and_return(nil)
+    call = { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'failure', arguments: { expected: true } } }
+    post '/mcp', params: call, headers: @headers, as: :json
+    expect(response.parsed_body['result']).to eq('content' => [{ 'type' => 'text', 'text' => 'null' }], 'isError' => false)
+
+    call[:params][:_meta] = {
+      'io.modelcontextprotocol/protocolVersion': '2026-07-28',
+      'io.modelcontextprotocol/clientInfo': { name: 'spec', version: '1' },
+      'io.modelcontextprotocol/clientCapabilities': {}
+    }
+    headers = @headers.merge('MCP-Protocol-Version' => '2026-07-28', 'Mcp-Method' => 'tools/call', 'Mcp-Name' => 'failure')
+    post '/mcp', params: call, headers: headers, as: :json
+    expect(response.parsed_body['result']).to include('structuredContent' => nil, 'isError' => false)
+  end
+
   it 'rejects unauthenticated requests before listing or invoking tools' do
     post '/mcp', params: { jsonrpc: '2.0', id: 5, method: 'tools/list' }, as: :json
     expect(response).to have_http_status(:unauthorized)
@@ -80,11 +119,30 @@ RSpec.describe 'MCP endpoint', type: :request do
     expect(response.body).not_to include('private-database-password')
   end
 
+  it 'reports an unimplemented method without exposing it or failing the request' do
+    allow_any_instance_of(FailureTool).to receive(:call).and_raise(NotImplementedError, 'private-class-name')
+    expect(Rails.error).to receive(:report).with(an_instance_of(NotImplementedError))
+
+    post '/mcp', params: {
+      jsonrpc: '2.0', id: 7, method: 'tools/call', params: { name: 'failure', arguments: { expected: true } }
+    }, headers: @headers, as: :json
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body.dig('error', 'code')).to eq(-32_603)
+    expect(response.body).not_to include('private-class-name')
+  end
+
   it 'rejects cross-origin requests using the SDK transport' do
     post '/mcp', params: { jsonrpc: '2.0', id: 8, method: 'tools/list' },
       headers: @headers.merge('Origin' => 'https://untrusted.example'), as: :json
     expect(response).to have_http_status(:forbidden)
     expect(response.body).not_to include('greeting')
+  end
+
+  it 'rejects an origin without a scheme even when its host matches' do
+    { 'www.example.com' => :forbidden, 'http://www.example.com' => :ok }.each do |origin, status|
+      post '/mcp', params: { jsonrpc: '2.0', id: 8, method: 'tools/list' }, headers: @headers.merge('Origin' => origin), as: :json
+      expect(response).to have_http_status(status)
+    end
   end
 
   it 'uses fresh classes after a Rails reload' do
