@@ -1,6 +1,6 @@
 require 'rubymcp/devise_authentication'
 
 RubyMCP.configure do |config|
-  config.context = RubyMCP::DeviseAuthentication.new(model: <%= self.class_name.inspect %>, issuer: <%= self.options[:issuer].inspect %>)
-  config.allowed_hosts |= [URI.parse(<%= self.options[:issuer].inspect %>).hostname]
+  config.context = RubyMCP::DeviseAuthentication.new(model: <%= self.class_name.inspect %>, issuer: <%= @authentication.issuer.inspect %>)
+  config.allowed_hosts |= [URI.parse(<%= @authentication.issuer.inspect %>).hostname]
 end

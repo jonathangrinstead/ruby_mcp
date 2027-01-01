@@ -1,6 +1,6 @@
 Doorkeeper.configure do
   orm :active_record
-  issuer <%= self.options[:issuer].delete_suffix('/').inspect %>
+  issuer <%= @authentication.issuer.inspect %>
 
   resource_owner_authenticator do
     self.warden.authenticate!(scope: <%= Devise.mappings.values.find { |mapping| mapping.to.name == self.class_name }.name.inspect %>)
@@ -20,6 +20,6 @@ Doorkeeper.configure do
   enforce_configured_scopes
 
   resource_indicator_validator lambda { |resources, _client|
-    resources == [<%= "#{self.options[:issuer].delete_suffix('/')}/mcp".inspect %>]
+    resources == [<%= @authentication.resource.inspect %>]
   }
 end

@@ -36,7 +36,7 @@ module RubyMCP
     end
 
     def self.name_value
-      @name_value || self.name&.delete_suffix('Tool')&.underscore&.tr('/', '_')
+      @name_value ||= self.name&.delete_suffix('Tool')&.underscore&.tr('/', '_')
     end
 
     def self.param(name, type:, required: false, **options)

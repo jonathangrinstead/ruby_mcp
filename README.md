@@ -50,11 +50,11 @@ Replace the generated tool with your application logic, as above. Restart Rails 
 
 ## Connect with Devise
 
-For an existing Devise app, add the supported Doorkeeper version:
+For an existing Devise app, add Doorkeeper:
 
 ```ruby
 # Gemfile
-gem 'doorkeeper', '= 6.0.0.beta2'
+gem 'doorkeeper', '~> 6.0'
 ```
 
 ```sh
@@ -63,7 +63,7 @@ bin/rails generate rubymcp:devise Account --issuer=https://app.example.com
 bin/rails db:migrate
 ```
 
-Use `User` instead of `Account` if that is your Devise model. The generator targets a full Rails app with browser sessions, integer account IDs and no existing Doorkeeper setup. The exact beta is currently required for OAuth discovery and resource indicators.
+Use `User` instead of `Account` if that is your Devise model. The generator targets a full Rails app with browser sessions, integer account IDs and no existing Doorkeeper setup.
 
 Add your client's exact HTTPS callbacks to `config/rubymcp_clients.yml`:
 

@@ -6,6 +6,8 @@ require 'rubymcp/devise_authentication'
 module RubyMCP
   module Generators
     class DeviseGenerator < Rails::Generators::NamedBase
+      DOORKEEPER_REQUIREMENT = '~> 6.0'
+
       namespace 'rubymcp:devise'
       source_root File.expand_path('templates/devise', __dir__)
       class_option :issuer, type: :string, required: true, desc: 'Public HTTPS origin, e.g. https://app.example.com'
@@ -30,8 +32,8 @@ module RubyMCP
       def validate_setup!
         require 'doorkeeper'
         Rails.application.routes_reloader.execute_unless_loaded
-        unless Doorkeeper::VERSION::STRING == '6.0.0.beta2'
-          raise Thor::Error, 'This integration requires doorkeeper 6.0.0.beta2'
+        unless Gem::Requirement.new(DOORKEEPER_REQUIREMENT).satisfied_by?(Doorkeeper.gem_version)
+          raise Thor::Error, "This integration requires doorkeeper #{DOORKEEPER_REQUIREMENT}"
         end
 
         model = self.class_name.safe_constantize
@@ -56,9 +58,9 @@ module RubyMCP
           raise Thor::Error, 'Run rubymcp:install first'
         end
 
-        RubyMCP::DeviseAuthentication.new(model: self.class_name, issuer: self.options[:issuer])
+        @authentication = RubyMCP::DeviseAuthentication.new(model: self.class_name, issuer: self.options[:issuer])
       rescue LoadError
-        raise Thor::Error, "Add gem 'doorkeeper', '= 6.0.0.beta2' and run bundle install first"
+        raise Thor::Error, "Add gem 'doorkeeper', '#{DOORKEEPER_REQUIREMENT}' and run bundle install first"
       end
     end
   end

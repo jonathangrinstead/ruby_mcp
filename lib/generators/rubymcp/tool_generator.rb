@@ -6,7 +6,6 @@ module RubyMCP
   module Generators
     class ToolGenerator < Rails::Generators::NamedBase
       namespace 'rubymcp:tool'
-
       source_root File.expand_path('templates', __dir__)
 
       def create_tool
