@@ -1,9 +1,0 @@
-class <%= self.class_name.delete_suffix('Resource') %>Resource < ApplicationResource
-  description 'Describe this resource'
-
-  uri 'app://greeting'
-
-  def call
-    { message: 'Hello from your Rails app' }
-  end
-end

@@ -3,7 +3,6 @@
 module RubyMCP
   class Configuration
     attr_accessor :name, :version, :instructions, :context, :allowed_hosts, :allowed_origins
-    attr_accessor :task_owner, :task_context_dump, :task_context_load
 
     def initialize
       @name = 'rails_app'

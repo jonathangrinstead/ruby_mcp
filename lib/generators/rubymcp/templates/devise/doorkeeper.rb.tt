@@ -3,11 +3,11 @@ Doorkeeper.configure do
   issuer <%= @authentication.issuer.inspect %>
 
   resource_owner_authenticator do
-    warden.authenticate!(scope: <%= Devise.mappings.values.find { |mapping| mapping.to.name == self.class_name }.name.inspect %>)
+    self.warden.authenticate!(scope: <%= Devise.mappings.values.find { |mapping| mapping.to.name == self.class_name }.name.inspect %>)
   end
 
   admin_authenticator do
-    head :forbidden
+    self.head :forbidden
   end
 
   grant_flows ['authorization_code']
