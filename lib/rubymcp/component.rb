@@ -22,8 +22,16 @@ module RubyMCP
         true
       end
 
+      def available?(context:)
+        self.name.present? && !self.abstract? && self.visible?(context: context)
+      end
+
       def available(context:)
-        self.descendants.select { |component| component.name && !component.abstract? && component.visible?(context: context) }.sort_by(&:name_value)
+        self.descendants.select { |component| component.available?(context: context) }.sort_by(&:name_value)
+      end
+
+      def name_value
+        @name_value ||= self.name&.delete_suffix(self::NAME_SUFFIX)&.underscore&.tr('/', '_')
       end
     end
 

@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 class <%= self.class_name.delete_suffix('Resource') %>Resource < ApplicationResource
   description 'Describe this resource'
 

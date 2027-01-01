@@ -6,35 +6,21 @@ module RubyMCP
 
     def perform(task_id)
       task = Task.find_by(id: task_id)
-      if task
-        claimed = task.with_lock do
-          task.update!(status: 'working') if task.status == 'queued' && task.expires_at > Time.current
-        end
-        if claimed
-          context = RubyMCP.configuration.task_context_load.call(task.context_data)
-          raise Tool::Error, 'Task is no longer authorised' unless RubyMCP.configuration.task_owner.call(context) == task.owner
+      if task&.claim!
+        context = task.restored_context
+        tool = task.authorised_tool(context: context)
+        raise Tool::Error, 'Task is no longer authorised' unless tool
 
-          tool = BackgroundTool.available(context: context).find { |candidate| candidate.name == task.tool_class }
-          raise Tool::Error, 'Task is no longer authorised' unless tool
-
-          arguments = task.arguments.deep_symbolize_keys
-          tool.input_schema.validate_arguments(arguments)
-          result = tool.new(context: context, task: task).call(**arguments)
-          response = Tool.response(result)
-          task.with_lock do
-            task.update!(status: response.error? ? 'failed' : 'completed', result: response.to_h) if task.status == 'working'
-          end
-        end
+        arguments = task.arguments.deep_symbolize_keys
+        tool.input_schema.validate_arguments(arguments)
+        response = Tool.response(tool.new(context: context, task: task).call(**arguments))
+        task.finish!(status: response.error? ? 'failed' : 'completed', result: response.to_h)
       end
     rescue Task::Cancelled
       task.cancel!
     rescue StandardError => exception
       Rails.error.report(exception)
-      task&.with_lock do
-        if task.status == 'working'
-          task.update!(status: 'failed', message: exception.is_a?(Tool::Error) ? exception.message : 'Background task failed')
-        end
-      end
+      task&.finish!(status: 'failed', message: exception.is_a?(Tool::Error) ? exception.message : 'Background task failed')
     end
   end
 end

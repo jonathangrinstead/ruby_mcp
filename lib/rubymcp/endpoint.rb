@@ -8,12 +8,12 @@ module RubyMCP
       configuration = RubyMCP.configuration
       context = configuration.context.call(Rack::Request.new(env))
 
-      if context.nil? || context == false
-        [Rack::Utils.status_code(:unauthorized), { 'content-type' => 'application/json' }, [JSON.generate(error: 'Unauthorised')]]
-      else
+      if context
         raise ArgumentError, 'RubyMCP context must return a Hash or nil' unless context.is_a?(Hash)
 
         self.transport(configuration, context).call(env)
+      else
+        [Rack::Utils.status_code(:unauthorized), { 'content-type' => 'application/json' }, [JSON.generate(error: 'Unauthorised')]]
       end
     rescue AuthenticationError => exception
       [

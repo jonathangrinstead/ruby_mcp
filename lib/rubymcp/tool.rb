@@ -4,6 +4,8 @@ module RubyMCP
   class Tool < MCP::Tool
     include Component
 
+    NAME_SUFFIX = 'Tool'
+
     class Error < StandardError; end
 
     def self.inherited(subclass)
@@ -15,10 +17,6 @@ module RubyMCP
       if self.annotations
         subclass.annotations(self.annotations.to_h.transform_keys { |key| key.to_s.underscore.to_sym })
       end
-    end
-
-    def self.name_value
-      @name_value || self.name&.delete_suffix('Tool')&.underscore&.tr('/', '_')
     end
 
     def self.param(name, type:, required: false, **options)
@@ -35,6 +33,10 @@ module RubyMCP
     def self.call(server_context: {}, **arguments)
       self.response(self.new(context: server_context).call(**arguments))
     rescue Error => exception
+      self.error_response(exception)
+    end
+
+    def self.error_response(exception)
       MCP::Tool::Response.new([{ type: 'text', text: exception.message }], error: true)
     end
 
@@ -48,6 +50,5 @@ module RubyMCP
         MCP::Tool::Response.new([{ type: 'text', text: JSON.generate(result) }], structured_content: result)
       end
     end
-
   end
 end

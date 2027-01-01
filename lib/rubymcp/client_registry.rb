@@ -12,13 +12,12 @@ module RubyMCP
     end
 
     def sync!
-      definitions = self.definitions
+      definitions = self.validated_definitions
       Doorkeeper::Application.transaction do
         definitions.to_h do |key, attributes|
-          existing_id = attributes['client_id']
-          client_id = existing_id || "rubymcp_#{key}"
+          client_id = self.client_id(key, attributes)
           application = Doorkeeper::Application.find_by(uid: client_id)
-          raise ArgumentError, "#{key}: client_id does not match an existing client" if existing_id && application.nil?
+          raise ArgumentError, "#{key}: client_id does not match an existing client" if attributes['client_id'] && application.nil?
 
           if application && (application.confidential? || application.scopes.to_s != 'mcp')
             raise ArgumentError, "#{key}: only public clients with the mcp scope can be managed"
@@ -34,8 +33,12 @@ module RubyMCP
 
     private
 
-    def definitions
-      definitions = YAML.safe_load_file(self.path, permitted_classes: [], permitted_symbols: [], aliases: false)
+    def client_id(key, attributes)
+      attributes['client_id'] || "rubymcp_#{key}"
+    end
+
+    def validated_definitions
+      definitions = YAML.safe_load_file(self.path)
       raise ArgumentError, 'rubymcp_clients.yml must contain a mapping of client keys' unless definitions.is_a?(Hash)
 
       definitions.each do |key, attributes|
@@ -47,11 +50,11 @@ module RubyMCP
           raise ArgumentError, "#{key}: unknown client settings"
         end
 
-        unless attributes['name'].is_a?(String) && !attributes['name'].strip.empty?
+        unless attributes['name'].is_a?(String) && attributes['name'].present?
           raise ArgumentError, "#{key}: name must be a non-empty string"
         end
 
-        if attributes.key?('client_id') && (!attributes['client_id'].is_a?(String) || attributes['client_id'].strip.empty?)
+        if attributes.key?('client_id') && !(attributes['client_id'].is_a?(String) && attributes['client_id'].present?)
           raise ArgumentError, "#{key}: client_id must be a non-empty string"
         end
 
@@ -59,14 +62,14 @@ module RubyMCP
         raise ArgumentError, "#{key}: redirect_uris must be a non-empty array" unless urls.is_a?(Array) && urls.any?
 
         urls.each do |url|
-          uri = url.is_a?(String) ? URI.parse(url) : nil
+          uri = URI.parse(url) if url.is_a?(String)
           unless uri&.scheme == 'https' && uri.host && uri.fragment.nil? && uri.userinfo.nil? && url.exclude?('*')
             raise ArgumentError, "#{key}: callbacks must be exact HTTPS URLs without credentials, fragments or wildcards"
           end
         end
       end
 
-      identifiers = definitions.collect { |key, attributes| attributes['client_id'] || "rubymcp_#{key}" }
+      identifiers = definitions.collect { |key, attributes| self.client_id(key, attributes) }
       raise ArgumentError, 'Two entries cannot manage the same client ID' unless identifiers.uniq == identifiers
 
       definitions

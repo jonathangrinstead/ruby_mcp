@@ -5,15 +5,13 @@ module RubyMCP
     include Component
     extend ResourceContent
 
+    NAME_SUFFIX = 'Resource'
+
     def self.inherited(subclass)
       super
       subclass.uri(self.uri)
       subclass.description(self.description)
       subclass.mime_type(self.mime_type)
-    end
-
-    def self.name_value
-      @name_value || self.name&.delete_suffix('Resource')&.underscore&.tr('/', '_')
     end
 
     def self.contents(server_context: {})

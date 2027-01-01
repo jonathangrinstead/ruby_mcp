@@ -35,18 +35,21 @@ module RubyMCP
 
     def self.for_context!(id, context)
       owner = RubyMCP.configuration.task_owner.call(context)
-      raise Tool::Error, 'Task not found' unless owner.is_a?(String) && owner.present?
-
-      task = self.where(owner: owner).where('expires_at > ?', Time.current).find_by(id: id)
-      raise Tool::Error, 'Task not found' unless task
-
-      restored = RubyMCP.configuration.task_context_load.call(task.context_data)
-      raise Tool::Error, 'Task not found' unless RubyMCP.configuration.task_owner.call(restored) == task.owner
-
-      tool = Tool.available(context: restored).find { |candidate| candidate.name == task.tool_class }
-      raise Tool::Error, 'Task not found' unless tool && tool.visible?(context: context)
+      task = self.where(owner: owner).where('expires_at > ?', Time.current).find_by(id: id) if owner.is_a?(String)
+      tool = task&.authorised_tool(context: task.restored_context)
+      raise Tool::Error, 'Task not found' unless tool&.visible?(context: context)
 
       task
+    end
+
+    def restored_context
+      RubyMCP.configuration.task_context_load.call(self.context_data)
+    end
+
+    def authorised_tool(context:)
+      if RubyMCP.configuration.task_owner.call(context) == self.owner
+        BackgroundTool.descendants.find { |tool| tool.name == self.tool_class && tool.available?(context: context) }
+      end
     end
 
     def snapshot
@@ -66,6 +69,18 @@ module RubyMCP
         raise ArgumentError, 'Progress cannot decrease' if self.progress && progress < self.progress
 
         self.update!(progress: progress, total: total, message: message) if self.status == 'working'
+      end
+    end
+
+    def claim!
+      self.with_lock do
+        self.update!(status: 'working') if self.status == 'queued' && self.expires_at > Time.current
+      end
+    end
+
+    def finish!(**attributes)
+      self.with_lock do
+        self.update!(attributes) if self.status == 'working'
       end
     end
 

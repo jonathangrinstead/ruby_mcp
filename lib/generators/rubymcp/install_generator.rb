@@ -6,7 +6,6 @@ module RubyMCP
   module Generators
     class InstallGenerator < Rails::Generators::Base
       namespace 'rubymcp:install'
-
       source_root File.expand_path('templates', __dir__)
 
       def install

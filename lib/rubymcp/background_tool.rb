@@ -26,7 +26,7 @@ module RubyMCP
       end
       self.response(task.reload.snapshot)
     rescue Error => exception
-      MCP::Tool::Response.new([{ type: 'text', text: exception.message }], error: true)
+      self.error_response(exception)
     end
 
     def initialize(context: {}, task: nil)
