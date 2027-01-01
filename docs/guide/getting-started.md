@@ -2,7 +2,7 @@
 
 Install RubyMCP, write a tool and call it on your own machine. It takes about five minutes.
 
-You need Ruby 3.2 or newer and a Rails app on 7.2 to 8.x.
+You need Ruby 3.3 or newer and a Rails 8 app.
 
 ## Install the gem
 
