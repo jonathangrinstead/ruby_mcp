@@ -7,6 +7,7 @@ AllCops:
   TargetRubyVersion: 3.2
   Exclude:
     - 'tmp/**/*'
+    - 'docs/node_modules/**/*'
 
 Style/Documentation:
   Enabled: false

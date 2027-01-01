@@ -1,0 +1,14 @@
+{
+  "name": "rubymcp-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev",
+    "build": "vitepress build",
+    "preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.3",
+    "vitepress": "^1.6.4"
+  }
+}
