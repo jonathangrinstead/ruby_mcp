@@ -2,7 +2,8 @@ source 'https://rubygems.org'
 
 gemspec
 
-gem 'activerecord', '~> 8.1.0', require: false
+gem 'activerecord', "~> #{ENV.fetch('RAILS_VERSION', '8.1')}.0", require: false
+gem 'json', '< 3' if ENV['RAILS_VERSION'] == '8.0' # Rails 8.0 passes an option that json 3 removed.
 gem 'devise', '~> 5.0', require: false
 gem 'doorkeeper', '~> 6.0', require: false
 gem 'sqlite3', '~> 2.0', require: false

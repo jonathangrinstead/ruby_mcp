@@ -92,7 +92,7 @@ annotations(read_only_hint: true)
 
 ## Get started
 
-You need Ruby 3.2+ and Rails 7.2 to 8.x.
+You need Ruby 3.3+ and Rails 8.
 
 ```sh
 bundle add rubymcp --github jonathangrinstead/ruby_mcp --branch main

@@ -7,6 +7,7 @@ module RubyMCP
   module Generators
     class DeviseGenerator < Rails::Generators::NamedBase
       DOORKEEPER_REQUIREMENT = '~> 6.0'
+      CUSTOM_AUTHENTICATION_GUIDE = 'https://jonathangrinstead.github.io/ruby_mcp/guide/custom-authentication'
 
       namespace 'rubymcp:devise'
       source_root File.expand_path('templates/devise', __dir__)
@@ -46,12 +47,12 @@ module RubyMCP
         end
 
         if model.table_exists? && model.columns_hash.fetch(model.primary_key).type != :integer
-          raise Thor::Error, 'Non-integer account IDs require a customised Doorkeeper migration; use the manual integration instructions'
+          raise Thor::Error, "This generator requires integer account IDs; see #{CUSTOM_AUTHENTICATION_GUIDE}"
         end
 
         if File.exist?(File.join(self.destination_root, 'config/initializers/doorkeeper.rb')) ||
             Dir[File.join(self.destination_root, 'db/migrate/*doorkeeper*')].any?
-          raise Thor::Error, 'Doorkeeper is already configured; see the manual integration instructions'
+          raise Thor::Error, "Doorkeeper is already configured; see #{CUSTOM_AUTHENTICATION_GUIDE}"
         end
 
         unless File.exist?(File.join(self.destination_root, 'config/initializers/rubymcp.rb'))

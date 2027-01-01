@@ -60,5 +60,5 @@ The address in `config/rubymcp_clients.yml` must match the assistant's callback 
 | --- | --- |
 | Requires doorkeeper ~> 6.0 | Update Doorkeeper. The 6.0 betas and release candidates aren't supported. |
 | Doorkeeper is already configured | Connect your existing setup with [custom authentication](../guide/custom-authentication). |
-| Non-integer account IDs | The same. The generated tables expect integer IDs. |
+| Requires integer account IDs | The same. The generated tables expect integer IDs. |
 | Run rubymcp:install first | Run `bin/rails generate rubymcp:install`, then try again. |
