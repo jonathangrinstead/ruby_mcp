@@ -50,6 +50,14 @@ param :names, type: :array, items: { type: 'string' }, required: true
 
 Missing, mistyped and undeclared arguments are rejected before `call` runs. The assistant sees what was wrong and can try again.
 
+A `pattern` follows JavaScript's rules, so `^` and `$` match the start and end of the whole value, not of each line.
+
+A call can contain up to 25,000 array items and object keys in total. If a tool needs more, raise the SDK's limit in `config/initializers/rubymcp.rb`:
+
+```ruby
+MCP.configure { |config| config.max_tool_call_argument_elements = 100_000 }
+```
+
 ## Return a result
 
 | You return | The assistant receives |

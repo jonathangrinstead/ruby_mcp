@@ -21,6 +21,14 @@ RSpec.describe RubyMCP::Tool do
     expect(parent.input_schema.to_h[:required]).to eq(['name'])
   end
 
+  it 'matches patterns against the whole value instead of each line' do
+    tool = Class.new(RubyMCP::Tool)
+    tool.param(:code, type: :string, pattern: '^[a-z]+$')
+
+    expect { tool.input_schema.validate_arguments(code: 'abc') }.not_to raise_error
+    expect { tool.input_schema.validate_arguments(code: "abc\n1") }.to raise_error(MCP::Tool::InputSchema::ValidationError)
+  end
+
   it 'converts ordinary Ruby results and preserves explicit SDK responses' do
     tool = Class.new(RubyMCP::Tool)
     ['Hello', { amount: 12 }, [1, 2], false, nil].each do |value|
