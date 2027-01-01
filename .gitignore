@@ -5,3 +5,6 @@
 /log/
 /spec/dummy/log/
 /spec/dummy/tmp/
+/docs/node_modules/
+/docs/.vitepress/cache/
+/docs/.vitepress/dist/
